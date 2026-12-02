@@ -6,13 +6,8 @@ public class Main {
 
     public static void main(String[] args) {
 
-        System.out.println("Sistema Cadastral");
-        System.out.println("=================");
-
-        // ArrayList<Pessoa> pessoas = new ArrayList<>(); Lista para armazenar as
-        // pessoas cadastradas(antes de utilizar o PessoaService)
-        PessoaService pessoaService = new PessoaService(); // Criando uma instância do serviço de pessoas
         Scanner scanner = new Scanner(System.in);
+        PessoaService pessoaService = new PessoaService();
 
         int opcao = -1;
 
@@ -54,9 +49,13 @@ public class Main {
 
                     System.out.print("Digite o telefone: ");
                     pessoa.setTelefone(scanner.nextLine());
+                    boolean cadastrado = pessoaService.cadastrar(pessoa);
 
-                    pessoaService.cadastrar(pessoa);
-                    System.out.println("Pessoa cadastrada com sucesso!");
+                    if (cadastrado) {
+                        System.out.println("Pessoa cadastrada com sucesso!");
+                    } else {
+                        System.out.println("Não foi possível cadastrar a pessoa.");
+                    }
                     break;
 
                 case 2:
@@ -110,49 +109,50 @@ public class Main {
                     String cpfAtualizar = scanner.nextLine();
 
                     Pessoa pessoaParaAtualizar = pessoaService.buscarPorCpf(cpfAtualizar);
+
                     if (pessoaParaAtualizar != null) {
-                        
+
                         Pessoa pessoaAtualizada = new Pessoa();
-                        
+
                         System.out.println("\nPessoa encontrada. Digite os novos dados:");
 
                         System.out.print("Digite o novo nome: ");
-                        pessoaParaAtualizar.setNome(scanner.nextLine());
+                        pessoaAtualizada.setNome(scanner.nextLine());
 
                         System.out.print("Digite o novo CPF: ");
-                        pessoaParaAtualizar.setCpf(scanner.nextLine());
+                        pessoaAtualizada.setCpf(scanner.nextLine());
 
                         System.out.print("Digite a nova idade: ");
-                        pessoaParaAtualizar.setIdade(scanner.nextInt());
-                        scanner.nextLine(); // Consumir a quebra de linha após a leitura do inteiro
+                        pessoaAtualizada.setIdade(scanner.nextInt());
+                        scanner.nextLine();
 
                         System.out.print("Digite o novo email: ");
-                        pessoaParaAtualizar.setEmail(scanner.nextLine());
+                        pessoaAtualizada.setEmail(scanner.nextLine());
 
                         System.out.print("Digite o novo telefone: ");
-                        pessoaParaAtualizar.setTelefone(scanner.nextLine());
+                        pessoaAtualizada.setTelefone(scanner.nextLine());
 
-                    }
+                        boolean atualizada = pessoaService.atualizarPorCpf(
+                                cpfAtualizar,
+                                pessoaAtualizada);
 
-                    boolean atualizada = pessoaService.atualizarPorCpf(cpfAtualizar, pessoaParaAtualizar);
-                    if (atualizada) {
+                        if (atualizada) {
+                            System.out.println("\nPessoa atualizada com sucesso!");
+                        }
 
-                        System.out.println("\nPessoa atualizada com sucesso!");
                     } else {
                         System.out.println("\nPessoa não encontrada.");
                     }
-                    break;
-                case 0:
-                    System.out.println("Saindo do sistema...");
+
                     break;
 
                 default:
                     System.out.println("Opção inválida. Tente novamente.");
 
             }
-                scanner.close(); // Fechando o scanner para liberar recursos
 
         }
-        
+        scanner.close(); // Fechando o scanner para liberar recursos
+
     }
 }
