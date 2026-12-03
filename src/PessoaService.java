@@ -5,6 +5,11 @@ import java.util.ArrayList;
 public class PessoaService {
 
     private ArrayList<Pessoa> pessoas = new ArrayList<>();
+    private PessoaRepository repository = new PessoaRepository();
+    
+    public PessoaService() {
+        pessoas = repository.carregar(); // Carrega os dados do arquivo JSON ao iniciar o serviço
+    }
 
     public boolean cadastrar(Pessoa pessoa) {
 
@@ -21,6 +26,7 @@ public class PessoaService {
         }
 
         pessoas.add(pessoa);
+        repository.salvar(pessoas); // Salva a lista atualizada no arquivo JSON
         return true;
     }
 
