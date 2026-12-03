@@ -35,15 +35,34 @@ public class Main {
                     System.out.println("\nCadastro de Pessoa");
 
                     System.out.print("Digite o nome: ");
-                    pessoa.setNome(scanner.nextLine());
+                    String nome = scanner.nextLine();
+                    while (nome.trim().isEmpty()) {
+                        System.out.println("Nome não pode ser vazio. Digite novamente: ");
+                        System.out.print("Digite o nome: ");
+                        nome = scanner.nextLine();
+                    }
+                    pessoa.setNome(nome);
 
                     System.out.print("Digite o CPF: ");
-                    pessoa.setCpf(scanner.nextLine());
+                    String cpf = scanner.nextLine();
+                    while (!CpfValidator.validar(cpf)) {
+                        System.out.println("CPF inválido. Digite novamente: ");
+                        System.out.print("Digite o CPF: ");
+                        cpf = scanner.nextLine();
+                    }
+                    pessoa.setCpf(cpf);
 
                     System.out.print("Digite a idade: ");
-                    pessoa.setIdade(scanner.nextInt());
+                    int idade = scanner.nextInt();
                     scanner.nextLine(); // Consumir a quebra de linha após a leitura do inteiro
-
+                    while (idade <= 0 || idade > 120) {
+                        System.out.println("Idade inválida. Digite novamente: ");
+                        System.out.print("Digite a idade: ");
+                        idade = scanner.nextInt();
+                        scanner.nextLine(); // Consumir a quebra de linha após a leitura do inteiro
+                    }
+                    pessoa.setIdade(idade);
+                    
                     System.out.print("Digite o email: ");
                     pessoa.setEmail(scanner.nextLine());
 

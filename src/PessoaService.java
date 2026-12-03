@@ -12,6 +12,10 @@ public class PessoaService {
             return false; // Retorna false se a validação falhar
         }
 
+        if (!CpfValidator.validar(pessoa.getCpf())) {
+            return false; // Retorna false se o CPF não for válido
+        }
+
         if (buscarPorCpf(pessoa.getCpf()) != null) {
             return false; // Retorna false se já existir uma pessoa com o mesmo CPF
         }
@@ -62,9 +66,19 @@ public class PessoaService {
         Pessoa pessoaExistente = buscarPorCpf(cpf);
 
         if (pessoaExistente != null) {
-            
+
             if (!validarPessoa(pessoaAtualizada)) {
                 return false; // Retorna false se a validação falhar
+            }
+
+            if (!CpfValidator.validar(pessoaAtualizada.getCpf())) {
+                return false;
+            }
+
+            Pessoa cpfExistente = buscarPorCpf(pessoaAtualizada.getCpf());
+
+            if (cpfExistente != null && cpfExistente != pessoaExistente) {
+                return false;
             }
 
             pessoaExistente.setNome(pessoaAtualizada.getNome());
