@@ -1,44 +1,51 @@
 # Sistema Cadastral
 
-Aplicativo de terminal escrito em Java para cadastrar e gerenciar pessoas. Cada registro contém nome, CPF, idade, e-mail e telefone. Os dados são lidos e gravados em um arquivo JSON usando a biblioteca Gson.
+Aplicativo de console em Java para cadastrar e gerenciar pessoas. Os registros são mantidos em memória durante a execução e persistidos em um arquivo JSON por meio da biblioteca Gson.
 
 ## Funcionalidades
 
-- Cadastrar pessoas, verificando nome, idade e CPF.
-- Listar todas as pessoas cadastradas.
-- Buscar e remover uma pessoa pelo CPF.
+- Cadastrar pessoas com nome, CPF, idade, e-mail e telefone.
+- Listar todos os cadastros.
+- Buscar uma pessoa pelo CPF.
+- Remover uma pessoa pelo CPF.
 - Atualizar os dados de uma pessoa.
-- Validar o CPF, aceitando os formatos `12345678909` e `123.456.789-09`.
-- Carregar os registros de `pessoas.json` ao iniciar o programa.
+- Validar CPF com ou sem máscara, como `12345678909` ou `123.456.789-09`.
+- Impedir o cadastro de CPFs duplicados.
+- Carregar automaticamente os dados existentes ao iniciar.
 
-O CPF precisa ser válido e único. A idade deve estar entre 1 e 120 anos. E-mail e telefone são armazenados como texto, sem validação de formato.
+## Regras de validação
+
+| Campo | Regra |
+| --- | --- |
+| Nome | Não pode ficar vazio |
+| CPF | Deve conter 11 dígitos, não pode ter todos os números iguais e precisa passar pela validação dos dígitos verificadores |
+| Idade | Deve estar entre 1 e 120 anos |
+| E-mail | Armazenado como texto; o formato não é validado |
+| Telefone | Armazenado como texto; o formato não é validado |
+
+Os CPFs são normalizados antes de serem armazenados, ficando gravados somente com números.
 
 ## Requisitos
 
-- JDK 11 ou superior.
-- A dependência Gson já está incluída em `lib/gson-2.15.0.jar`.
+- JDK 11 ou superior
+- Biblioteca Gson 2.15.0, já disponível em `lib/gson-2.15.0.jar`
 
-## Como compilar e executar no Windows
+## Compilar e executar no Windows
 
-Abra o PowerShell na pasta raiz do projeto e compile os arquivos:
+Na raiz do projeto, execute no PowerShell:
 
 ```powershell
 New-Item -ItemType Directory -Force out | Out-Null
-$sources = Get-ChildItem .\src\*.java | ForEach-Object { $_.FullName }
+$sources = Get-ChildItem -Path .\src -Filter *.java | ForEach-Object { $_.FullName }
 javac -cp ".\lib\gson-2.15.0.jar" -d .\out $sources
+java -cp ".\out;.\lib\gson-2.15.0.jar" src.Main
 ```
 
-Inicie o programa:
+As alterações feitas em cadastros são gravadas no arquivo `pessoas.json`, criado na pasta em que o programa é executado.
 
-```powershell
-java -cp "out;lib\gson-2.15.0.jar" src.Main
-```
+## Como utilizar
 
-Execute os comandos a partir da raiz do projeto. O arquivo `pessoas.json` é criado nessa pasta quando um cadastro é salvo.
-
-## Utilização
-
-No menu, informe o número da operação:
+Ao iniciar, o programa apresenta o menu abaixo:
 
 | Opção | Operação |
 | --- | --- |
@@ -49,21 +56,28 @@ No menu, informe o número da operação:
 | `5` | Atualizar pessoa |
 | `0` | Sair |
 
-Ao cadastrar, informe nome, CPF, idade, e-mail e telefone quando solicitados. O programa pede novamente o nome, CPF ou idade caso os valores não atendam às validações.
+Durante o cadastro, nome, CPF e idade são solicitados novamente caso estejam inválidos. Na atualização, o programa também verifica se os novos dados são válidos e se o novo CPF já pertence a outra pessoa.
 
 ## Estrutura do projeto
 
 ```text
-src/
-  Main.java             # Menu e interação com o usuário
-  Pessoa.java           # Modelo de dados da pessoa
-  PessoaService.java    # Regras e operações sobre os cadastros
-  PessoaRepository.java # Leitura e gravação do arquivo JSON
-  CpfValidator.java     # Validação dos dígitos do CPF
-lib/
-  gson-2.15.0.jar       # Dependência para manipular JSON
+.
+├── lib/
+│   └── gson-2.15.0.jar
+├── src/
+│   ├── Main.java             # Menu e interação pelo terminal
+│   ├── Pessoa.java           # Modelo dos dados de uma pessoa
+│   ├── PessoaService.java    # Regras de cadastro e operações
+│   ├── PessoaRepository.java # Carregamento e gravação do JSON
+│   └── CpfValidator.java     # Validação e normalização do CPF
+└── pessoas.json              # Dados persistidos após salvar
 ```
 
-## Persistência dos dados
+## Persistência
 
-Os registros são carregados de `pessoas.json` ao iniciar e novos cadastros são gravados nesse arquivo. **No estado atual, as operações de atualização e remoção não são gravadas no JSON**; essas alterações valem apenas até o programa ser encerrado.
+O [PessoaRepository.java](src/PessoaRepository.java) usa `pessoas.json` como arquivo de dados:
+
+- Ao iniciar, a aplicação tenta carregar os registros existentes.
+- Ao cadastrar, atualizar ou remover uma pessoa, a lista atual é salva novamente.
+- Se o arquivo não existir ou não puder ser carregado, a aplicação começa com uma lista vazia.
+- O arquivo é criado na pasta atual de execução, portanto é importante executar o programa a partir da raiz do projeto.
