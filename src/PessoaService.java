@@ -11,24 +11,28 @@ public class PessoaService {
         pessoas = repository.carregar(); // Carrega os dados do arquivo JSON ao iniciar o serviço
     }
 
-    public boolean cadastrar(Pessoa pessoa) {
+   public boolean cadastrar(Pessoa pessoa) {
 
-        if (!validarPessoa(pessoa)) {
-            return false; // Retorna false se a validação falhar
-        }
-
-        if (!CpfValidator.validar(pessoa.getCpf())) {
-            return false; // Retorna false se o CPF não for válido
-        }
-
-        if (buscarPorCpf(pessoa.getCpf()) != null) {
-            return false; // Retorna false se já existir uma pessoa com o mesmo CPF
-        }
-
-        pessoas.add(pessoa);
-        repository.salvar(pessoas); // Salva a lista atualizada no arquivo JSON
-        return true;
+    if (!validarPessoa(pessoa)) {
+        return false;
     }
+
+    if (!CpfValidator.validar(pessoa.getCpf())) {
+        return false;
+    }
+
+    // Remove pontos e traços do CPF antes de armazená-lo
+    pessoa.setCpf(CpfValidator.normalizar(pessoa.getCpf()));
+
+    if (buscarPorCpf(pessoa.getCpf()) != null) {
+        return false;
+    }
+
+    pessoas.add(pessoa);
+    repository.salvar(pessoas);
+
+    return true;
+}
 
     public void listar() {
 
@@ -51,22 +55,26 @@ public class PessoaService {
 
     public Pessoa buscarPorCpf(String cpf) {
         for (Pessoa p : pessoas) {
-            if (p.getCpf().equals(cpf)) {
+        if (CpfValidator.normalizar(p.getCpf())
+            .equals(CpfValidator.normalizar(cpf))) {
                 return p;
             }
         }
         return null; // Retorna null se a pessoa não for encontrada
     }
 
-    public boolean removerPorCpf(String cpf) {
-        Pessoa pessoa = buscarPorCpf(cpf);
-        if (pessoa != null) {
-            pessoas.remove(pessoa);
-            return true; // Remoção bem-sucedida
-        }
-        return false; // Pessoa não encontrada
+   public boolean removerPorCpf(String cpf) {
+    Pessoa pessoa = buscarPorCpf(cpf);
+
+    if (pessoa != null) {
+        pessoas.remove(pessoa);
+        repository.salvar(pessoas);
+
+        return true;
     }
 
+    return false;
+}
     public boolean atualizarPorCpf(String cpf, Pessoa pessoaAtualizada) {
 
         Pessoa pessoaExistente = buscarPorCpf(cpf);
@@ -80,22 +88,25 @@ public class PessoaService {
             if (!CpfValidator.validar(pessoaAtualizada.getCpf())) {
                 return false;
             }
+            pessoaAtualizada.setCpf(
+                CpfValidator.normalizar(pessoaAtualizada.getCpf())
+            );
 
             Pessoa cpfExistente = buscarPorCpf(pessoaAtualizada.getCpf());
 
             if (cpfExistente != null && cpfExistente != pessoaExistente) {
                 return false;
             }
+pessoaExistente.setNome(pessoaAtualizada.getNome());
+pessoaExistente.setCpf(pessoaAtualizada.getCpf());
+pessoaExistente.setIdade(pessoaAtualizada.getIdade());
+pessoaExistente.setEmail(pessoaAtualizada.getEmail());
+pessoaExistente.setTelefone(pessoaAtualizada.getTelefone());
 
-            pessoaExistente.setNome(pessoaAtualizada.getNome());
-            pessoaExistente.setCpf(pessoaAtualizada.getCpf());
-            pessoaExistente.setIdade(pessoaAtualizada.getIdade());
-            pessoaExistente.setEmail(pessoaAtualizada.getEmail());
-            pessoaExistente.setTelefone(pessoaAtualizada.getTelefone());
+repository.salvar(pessoas);
 
-            return true;
+return true;
         }
-
         return false;
     }
 

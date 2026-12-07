@@ -4,6 +4,17 @@ import java.util.Scanner; // Importando a classe Scanner para leitura de dados d
 
 public class Main {
 
+    private static int lerInteiro(Scanner scanner) {
+    while (!scanner.hasNextInt()) {
+        System.out.println("Entrada inválida! Digite um número inteiro.");
+        scanner.nextLine();
+    }
+
+    int numero = scanner.nextInt();
+    scanner.nextLine();
+
+    return numero;
+}
     public static void main(String[] args) {
 
         Scanner scanner = new Scanner(System.in);
@@ -25,8 +36,7 @@ public class Main {
             System.out.println("================================");
 
             System.out.print("Escolha uma opção: ");
-            opcao = scanner.nextInt();
-            scanner.nextLine(); // Consumir a quebra de linha após a leitura do inteiro
+            opcao = lerInteiro(scanner);// Consumir a quebra de linha após a leitura do inteiro
 
             switch (opcao) {
                 case 1:
@@ -53,13 +63,13 @@ public class Main {
                     pessoa.setCpf(cpf);
 
                     System.out.print("Digite a idade: ");
-                    int idade = scanner.nextInt();
-                    scanner.nextLine(); // Consumir a quebra de linha após a leitura do inteiro
+                    // int idade = scanner.nextInt();
+                    // scanner.nextLine(); // Consumir a quebra de linha após a leitura do inteiro
+                    int idade = lerInteiro(scanner);
                     while (idade <= 0 || idade > 120) {
                         System.out.println("Idade inválida. Digite novamente: ");
                         System.out.print("Digite a idade: ");
-                        idade = scanner.nextInt();
-                        scanner.nextLine(); // Consumir a quebra de linha após a leitura do inteiro
+                        idade = lerInteiro(scanner);
                     }
                     pessoa.setIdade(idade);
                     
@@ -142,8 +152,7 @@ public class Main {
                         pessoaAtualizada.setCpf(scanner.nextLine());
 
                         System.out.print("Digite a nova idade: ");
-                        pessoaAtualizada.setIdade(scanner.nextInt());
-                        scanner.nextLine();
+                        pessoaAtualizada.setIdade(lerInteiro(scanner));
 
                         System.out.print("Digite o novo email: ");
                         pessoaAtualizada.setEmail(scanner.nextLine());
@@ -154,24 +163,28 @@ public class Main {
                         boolean atualizada = pessoaService.atualizarPorCpf(
                                 cpfAtualizar,
                                 pessoaAtualizada);
+                                
 
-                        if (atualizada) {
-                            System.out.println("\nPessoa atualizada com sucesso!");
-                        }
-
+                       if (atualizada) {
+    System.out.println("\nPessoa atualizada com sucesso!");
+} else {
+    System.out.println("\nNão foi possível atualizar a pessoa. Verifique os dados informados e se o CPF não está cadastrado para outra pessoa.");
+}
                     } else {
                         System.out.println("\nPessoa não encontrada.");
                     }
-
                     break;
+case 0:
+    System.out.println("\nEncerrando o Sistema Cadastral...");
+    break;
 
-                default:
-                    System.out.println("Opção inválida. Tente novamente.");
-
+default:
+    System.out.println("Opção inválida. Tente novamente.");
             }
 
         }
         scanner.close(); // Fechando o scanner para liberar recursos
 
     }
+    
 }

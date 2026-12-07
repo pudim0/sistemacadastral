@@ -50,4 +50,7 @@ public class CpfValidator {
         // verifica se o segundo dígito verificador está correto
         return digito2 == Character.getNumericValue(cpf.charAt(10));
     }
+    public static String normalizar(String cpf) {
+    return cpf.replaceAll("\\D", "");
+}
 }
